@@ -17,6 +17,14 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  BORROWED
+  RETURNED
+}
+
 model User {
   id               Int               @id @default(autoincrement())
   name             String
@@ -25,7 +33,9 @@ model User {
   role             Role              @default(PATRON)
   reviews          Review[]
   readingListItems ReadingListItem[]
+  borrowRequests   BorrowRequest[]
   spaceBookings    SpaceBooking[]
+  bookings         Booking[]
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 }
@@ -47,10 +57,12 @@ model Book {
   publishedYear    Int?
   description      String?
   available        Boolean           @default(true)
+  totalCopies      Int               @default(1)
   genreId          Int
   genre            Genre             @relation(fields: [genreId], references: [id], onDelete: Restrict)
   reviews          Review[]
   readingListItems ReadingListItem[]
+  borrowRequests   BorrowRequest[]
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
@@ -96,4 +108,44 @@ model SpaceBooking {
 
   @@index([space, startAt, endAt])
   @@index([userId, startAt])
+}
+
+model BorrowRequest {
+  id         Int          @id @default(autoincrement())
+  userId     Int
+  bookId     Int
+  status     BorrowStatus @default(PENDING)
+  dueDate    DateTime?
+  returnedAt DateTime?
+  fineAmount Float        @default(0)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book       Book         @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  capacity    Int
+  description String?
+  bookings    Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(CONFIRMED)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@index([spaceId, startTime, endTime])
+  @@index([userId, startTime])
 }
