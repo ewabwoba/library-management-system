@@ -8,6 +8,9 @@ import { GenresModule } from './genres/genres.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ReadingListModule } from './reading-list/reading-list.module.js';
 import { SpaceBookingsModule } from './space-bookings/space-bookings.module.js';
+import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module.js';
+import { BookingsModule } from './bookings/bookings.module.js';
+
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -25,6 +28,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsersModule,
     ReadingListModule,
     SpaceBookingsModule,
+    BorrowRequestsModule,
+    BookingsModule,
   ],
 })
 export class AppModule {}
