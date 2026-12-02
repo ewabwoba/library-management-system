@@ -6,9 +6,10 @@ import { BooksModule } from './books/books.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { GenresModule } from './genres/genres.module.js';
 import { UsersModule } from './users/users.module.js';
+import { ReadingListModule } from './reading-list/reading-list.module.js';
+import { SpaceBookingsModule } from './space-bookings/space-bookings.module.js';
 
-export const { ObserveModule, ObserveInstrument } =
-  createObserveModule();
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
@@ -22,6 +23,8 @@ export const { ObserveModule, ObserveInstrument } =
     AuthModule,
     GenresModule,
     UsersModule,
+    ReadingListModule,
+    SpaceBookingsModule,
   ],
 })
-export class AppModule { }
+export class AppModule {}
