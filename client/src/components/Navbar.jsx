@@ -1,15 +1,16 @@
 import { BookOpen, CalendarDays, LogOut } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useReadingList } from '../context/ReadingListContext.jsx';
+import { clearSession, getToken, isLibrarian } from '../utils/auth.js';
 
 export default function Navbar() {
   const { readingListCount } = useReadingList();
   const navigate = useNavigate();
-  const token = localStorage.getItem('access_token');
+  const token = getToken();
+  const librarian = isLibrarian();
 
   function logout() {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('auth_user');
+    clearSession();
     navigate('/login', { replace: true });
   }
 
@@ -25,6 +26,8 @@ export default function Navbar() {
         <Link to="/reading-list" className="reading-list-link">
           Reading list <span className="reading-count">{readingListCount}</span>
         </Link>
+        {token && <Link to="/my-borrowings">My borrowings</Link>}
+        {librarian && <Link to="/admin/borrow-requests">Admin</Link>}
         {token ? (
           <button className="nav-auth-button" type="button" onClick={logout}>
             <LogOut size={15} /> Sign out
