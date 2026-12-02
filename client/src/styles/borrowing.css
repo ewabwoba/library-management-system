@@ -1,0 +1,34 @@
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  background: #eef2ef;
+  color: var(--navy);
+}
+.status-PENDING { background: #fdf3e3; color: #9a6a1f; }
+.status-APPROVED { background: #e4eefa; color: #1f4f86; }
+.status-BORROWED { background: #e1efe6; color: #1c6b3a; }
+.status-RETURNED { background: #eef2ef; color: #4a5a6b; }
+.status-REJECTED { background: #fbe7e7; color: #a32626; }
+
+.borrow-list { display: grid; gap: 12px; margin-top: 28px; }
+.borrow-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.borrow-row h3 { margin: 0 0 4px; color: var(--navy-deep); font-size: 16px; }
+.borrow-row p { margin: 2px 0; color: var(--muted); font-size: 13px; }
+.borrow-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fine-owed { color: #a32626; font-weight: 700; }
+.borrow-filter { margin-top: 22px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.borrow-filter select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; }

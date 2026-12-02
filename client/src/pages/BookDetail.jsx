@@ -1,13 +1,40 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, BookOpen, CalendarDays, Hash, UserRound } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getBookById, getErrorMessage } from '../services/bookService.js';
+import { requestBorrow } from '../services/borrowService.js';
+import { useReadingList } from '../context/ReadingListContext.jsx';
+import { getToken } from '../utils/auth.js';
 
 export default function BookDetail() {
   const { id } = useParams();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState({ text: '', error: false });
+  const { readingList, addBook, removeBook } = useReadingList();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const saved = readingList.some((item) => String(item.id) === String(id));
+
+  async function handleBorrow() {
+    if (!getToken()) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+    setBusy(true);
+    setNotice({ text: '', error: false });
+    try {
+      await requestBorrow(Number(id));
+      removeBook(id);
+      setNotice({ text: 'Request sent. Track it under My borrowings.', error: false });
+    } catch (requestError) {
+      setNotice({ text: getErrorMessage(requestError), error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -52,6 +79,32 @@ export default function BookDetail() {
               <div className="detail-description">
                 <h2>About this book</h2>
                 <p>{book.description || 'No description has been added for this title yet.'}</p>
+              </div>
+              {notice.text && (
+                <p className="form-notice" role="status"
+                  style={{ color: notice.error ? '#dc2626' : '#15803d' }}>
+                  {notice.text}{' '}
+                  {!notice.error && <Link to="/my-borrowings">View my borrowings</Link>}
+                </p>
+              )}
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+                <button
+                  type="button"
+                  className="button button-primary"
+                  disabled={busy || book.available === false}
+                  onClick={handleBorrow}
+                >
+                  {busy ? 'Requesting…' : 'Request to borrow'}
+                </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={() => (saved
+                    ? removeBook(book.id)
+                    : addBook({ id: book.id, title: book.title, author: book.author }))}
+                >
+                  {saved ? 'Remove from reading list' : 'Add to reading list'}
+                </button>
               </div>
               <Link className="button button-secondary" to="/"><ArrowLeft size={16} /> Back to all books</Link>
             </article>

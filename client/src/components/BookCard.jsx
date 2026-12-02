@@ -1,5 +1,6 @@
 import { ArrowUpRight, BookOpen, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 function initials(title = '') {
   return title.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'BK';
@@ -8,6 +9,13 @@ function initials(title = '') {
 export default function BookCard({ book }) {
   const genreName = book.genre?.name || book.genreName || 'General';
   const year = book.publishedYear || book.publicationYear;
+  const { readingList, addBook, removeBook } = useReadingList();
+  const saved = readingList.some((item) => String(item.id) === String(book.id));
+
+  function toggleSaved() {
+    if (saved) removeBook(book.id);
+    else addBook({ id: book.id, title: book.title, author: book.author });
+  }
 
   return (
     <article className="book-card">
@@ -29,6 +37,14 @@ export default function BookCard({ book }) {
         <Link className="card-link" to={`/books/${book.id}`}>
           View details <ArrowUpRight size={16} />
         </Link>
+        <button
+          type="button"
+          className="button button-secondary"
+          style={{ marginTop: 10 }}
+          onClick={toggleSaved}
+        >
+          {saved ? 'Remove from reading list' : 'Add to reading list'}
+        </button>
       </div>
     </article>
   );
