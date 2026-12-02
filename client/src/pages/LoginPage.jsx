@@ -22,7 +22,8 @@ export default function LoginPage() {
       if (!result?.access_token) throw new Error('The API did not return an access token.');
       localStorage.setItem('access_token', result.access_token);
       if (result.user) localStorage.setItem('auth_user', JSON.stringify(result.user));
-      navigate(location.state?.from?.pathname || '/', { replace: true });
+      const fallback = result.user?.role === 'LIBRARIAN' ? '/admin/borrow-requests' : '/';
+      navigate(location.state?.from?.pathname || fallback, { replace: true });
     } catch (requestError) {
       setError(authErrorMessage(requestError));
     } finally {
